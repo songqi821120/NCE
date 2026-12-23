@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新概念英语 · 孩子点读版</title>
+<style>
+:root{
+  --bg:#f4f7f4; --panel:#ffffff; --ink:#1f2d2a; --muted:#6b7d78;
+  --line:#e3ebe6; --brand:#2e9e7b; --brand-dark:#1f7d60; --brand-soft:#e6f6ef;
+  --accent:#f2994a; --accent-soft:#fff3e6; --shadow:0 6px 24px rgba(31,45,42,.06);
+  --radius:16px; --font-size:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.5}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.3px}
+.logo .dot{width:12px;height:12px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.spacer{flex:1}
+.seg{display:inline-flex;background:#eef3f0;border-radius:999px;padding:4px;gap:2px}
+.seg button{padding:8px 18px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted);transition:.15s}
+.seg button.active{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(46,158,123,.25)}
+.tool{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:#f3f7f5;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.tool:hover{background:var(--brand-soft);color:var(--brand-dark)}
+.tool.on{background:var(--accent-soft);border-color:#f8d8b4;color:#c4721f}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto;align-items:start}
+.side{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;position:sticky;top:82px;max-height:calc(100vh - 102px);display:flex;flex-direction:column;gap:14px}
+.sec-title{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.book{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;background:#fbfdfb;transition:.15s}
+.book:hover{border-color:#b9ddd0}
+.book.active{border-color:var(--brand);background:var(--brand-soft)}
+.book .bname{font-weight:800;font-size:15px}
+.book .bsub{font-size:11px;color:var(--muted);margin-top:2px}
+.bar{height:5px;border-radius:99px;background:#e5ede8;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .25s}
+.search{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;outline:none;background:#fbfdfb}
+.search:focus{border-color:var(--brand)}
+.units{overflow-y:auto;flex:1;min-height:180px;padding-right:4px;display:flex;flex-direction:column;gap:4px}
+.unit{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-align:left;transition:.12s;border:1px solid transparent}
+.unit:hover{background:#f3f8f5}
+.unit.active{background:var(--brand-soft);border-color:#bfe5d6}
+.unit .check{width:20px;height:20px;border-radius:50%;border:2px solid #cbd8d2;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;color:#fff;transition:.15s}
+.unit.read .check{background:var(--brand);border-color:var(--brand)}
+.unit .txt{min-width:0;flex:1}
+.unit .u-title{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit.active .u-title{color:var(--brand-dark)}
+.unit .u-num{font-size:11px;color:var(--muted)}
+.main{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 26px;min-height:70vh}
+.main-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.main-head h1{margin:0;font-size:24px;letter-spacing:-.4px}
+.main-head .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.btn-read{padding:9px 16px;border-radius:999px;font-weight:750;font-size:13px;background:var(--brand-soft);color:var(--brand-dark);border:1.5px solid #bfe5d6}
+.btn-read.done{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-read:hover{filter:brightness(.97)}
+.player{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f6faf7;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:16px 0}
+.pbtn{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.pbtn:hover{background:var(--brand-soft)}
+.pbtn.play{width:52px;height:52px;background:var(--brand);color:#fff;border:none;font-size:21px;box-shadow:0 4px 14px rgba(46,158,123,.3)}
+.pbtn.play:hover{background:var(--brand-dark)}
+.pinfo{flex:1;min-width:120px;font-size:13px;color:var(--muted)}
+.pinfo b{color:var(--ink);font-size:14px}
+.rates{display:flex;gap:4px}
+.rates button{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line)}
+.rates button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.lines{display:flex;flex-direction:column;gap:6px;padding:6px 0 30px}
+.line{padding:12px 16px;border-radius:12px;cursor:pointer;border:1.5px solid transparent;transition:.15s}
+.line:hover{background:#f5faf7}
+.line.active{background:var(--brand-soft);border-color:#bfe5d6}
+.line .en{font-size:var(--font-size);line-height:1.55;font-weight:600;letter-spacing:.1px}
+.line .cn{font-size:calc(var(--font-size) * .64);color:var(--muted);margin-top:4px}
+body.hide-cn .line .cn{display:none}
+.line .n{display:inline-block;min-width:26px;font-size:11px;color:#a9bbb3;font-weight:700;vertical-align:middle}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.tip{font-size:12px;color:var(--muted);margin-top:8px}
+.banner{background:var(--accent-soft);border:1px solid #f8d8b4;color:#9a5a17;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;padding:12px}
+  .side{position:static;max-height:none}
+  .units{max-height:260px}
+  header{padding:12px 14px}
+  .main{padding:16px}
+  :root{--font-size:20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="dot"></span>新概念英语 · 点读</div>
+  <div class="seg" id="accentSeg">
+    <button data-accent="us" class="active">美音</button>
+    <button data-accent="uk">英音（1985）</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="tool" id="cnBtn">中文对照</button>
+  <button class="tool on" id="followBtn">跟读模式</button>
+  <button class="tool" id="fontBtn">字号 A+</button>
+  <button class="tool" id="exportBtn">导出进度</button>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="sec-title"><span>选择课本</span><span id="totalProg">0 / 0</span></div>
+    <div class="books" id="bookList"></div>
+    <div class="sec-title"><span>章节列表</span><span id="bookProg"></span></div>
+    <input class="search" id="search" placeholder="搜索课号或标题，如 001 / Thank you">
+    <div class="units" id="unitList"></div>
+    <div class="tip">点圆圈可标记已读，进度自动保存在本设备浏览器中。</div>
+  </aside>
+
+  <main class="main">
+    <div class="banner" id="banner"></div>
+    <div class="main-head">
+      <div>
+        <h1 id="lessonTitle">正在加载…</h1>
+        <div class="sub" id="lessonSub">选择课本与章节开始点读</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn-read" id="readBtn">✓ 标记本课已读</button>
+    </div>
+
+    <div class="player">
+      <button class="pbtn" id="prevBtn" title="上一句">◀</button>
+      <button class="pbtn play" id="playBtn" title="播放 / 暂停">▶</button>
+      <button class="pbtn" id="nextBtn" title="下一句">▶|</button>
+      <div class="pinfo" id="playInfo">点下面任意一句开始跟读</div>
+      <div class="rates" id="rates">
+        <button data-rate="0.75">0.75×</button>
+        <button data-rate="1" class="active">1×</button>
+        <button data-rate="1.25">1.25×</button>
+        <button data-rate="1.5">1.5×</button>
+      </div>
+    </div>
+
+    <div class="lines" id="lines"></div>
+  </main>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const SITE_BASE = (location.protocol === 'file:' || ['localhost','127.0.0.1'].includes(location.hostname))
+  ? 'https://songqi821120.github.io/NCE/'
+  : new URL('.', location.href).href;
+
+const STORE_KEY = 'nce_kids_read_v1';
+const state = {
+  accent: localStorage.getItem('nce_kids_accent') || 'us',
+  catalog: [],
+  bookKey: null,
+  units: [],
+  unitIndex: -1,
+  lines: [],
+  curLine: -1,
+  showCN: localStorage.getItem('nce_kids_cn') !== '0',
+  follow: localStorage.getItem('nce_kids_follow') !== '0',
+  rate: Number(localStorage.getItem('nce_kids_rate') || 1),
+  fontStep: Number(localStorage.getItem('nce_kids_font') || 0),
+  read: (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e) { return {}; } })(),
+  search: '',
+  followTimer: null,
+};
+
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+
+function readKey(accent, bookKey, idx) { return `${accent}|${bookKey}|${idx}`; }
+function isRead(accent, bookKey, idx) { return !!state.read[readKey(accent, bookKey, idx)]; }
+function catalogBooks() {
+  return state.catalog.filter(b => state.accent === 'us' ? !b.key.includes('(85)') : b.key.includes('(85)'));
+}
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state.read));
+  localStorage.setItem('nce_kids_accent', state.accent);
+  localStorage.setItem('nce_kids_cn', state.showCN ? '1' : '0');
+  localStorage.setItem('nce_kids_follow', state.follow ? '1' : '0');
+  localStorage.setItem('nce_kids_rate', String(state.rate));
+  localStorage.setItem('nce_kids_font', String(state.fontStep));
+}
+
+function parseLRC(text) {
+  const out = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const m = raw.match(/^\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\](.*)$/);
+    if (!m) continue;
+    const time = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+    let content = m[3].trim();
+    let en = content, cn = '';
+    const sep = content.indexOf('|');
+    if (sep >= 0) { en = content.slice(0, sep).trim(); cn = content.slice(sep + 1).trim(); }
+    if (!en && !cn) continue;
+    out.push({ time, en, cn });
+  }
+  return out;
+}
+
+function fmtTime(s) {
+  if (!isFinite(s)) return '0:00';
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+
+function showBanner(msg) {
+  const b = $('banner');
+  b.textContent = msg;
+  b.style.display = msg ? 'block' : 'none';
+}
+
+async function fetchText(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.text();
+}
+
+function renderBooks() {
+  const books = catalogBooks();
+  $('bookList').innerHTML = books.map(b => {
+    const base = b.key.replace('(85)', '');
+    const total = state.unitsByBook[b.key] || 0;
+    const done = books.length ? Object.keys(state.read).filter(k => k.startsWith(`${state.accent}|${b.key}|`) && state.read[k]).length : 0;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    return `<button class="book ${b.key === state.bookKey ? 'active' : ''}" data-book="${b.key}">
+      <div class="bname">${base}</div>
+      <div class="bsub">${total} 课 · 已读 ${done}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </button>`;
+  }).join('');
+  const allDone = books.reduce((n, b) => n + Object.keys(state.read).filter(k => k.startsWith(`${state.accent}|${b.key}|`) && state.read[k]).length, 0);
+  const allTotal = books.reduce((n, b) => n + (state.unitsByBook[b.key] || 0), 0);
+  $('totalProg').textContent = `${allDone} / ${allTotal} 课`;
+  $('bookList').querySelectorAll('.book').forEach(el => el.onclick = () => selectBook(el.dataset.book));
+}
+
+function renderUnits() {
+  const q = state.search.trim().toLowerCase();
+  const list = state.units.map((u, i) => ({ u, i })).filter(({ u }) => !q || u.title.toLowerCase().includes(q) || String(i + 1).includes(q));
+  const done = state.units.filter((_, i) => isRead(state.accent, state.bookKey, i)).length;
+  $('bookProg').textContent = `${done} / ${state.units.length}`;
+  $('unitList').innerHTML = list.map(({ u, i }) => {
+    const read = isRead(state.accent, state.bookKey, i);
+    return `<div class="unit ${read ? 'read' : ''} ${i === state.unitIndex ? 'active' : ''}" data-idx="${i}">
+      <span class="check" data-check="${i}" title="标记已读">${read ? '✓' : ''}</span>
+      <div class="txt">
+        <div class="u-title">${escapeHtml(u.title)}</div>
+        <div class="u-num">第 ${i + 1} 节</div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">没有匹配的章节</div>';
+  $('unitList').querySelectorAll('.unit').forEach(el => {
+    el.onclick = e => {
+      if (e.target.dataset.check !== undefined) {
+        toggleRead(Number(e.target.dataset.check));
+      } else {
+        selectUnit(Number(el.dataset.idx));
+      }
+    };
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function selectBook(bookKey) {
+  stopAudio();
+  state.bookKey = bookKey;
+  const book = state.catalog.find(b => b.key === bookKey);
+  try {
+    const data = JSON.parse(await fetchText(`${SITE_BASE}${book.path}/book.json`));
+    state.units = (data.units || []).filter(u => u.filename);
+  } catch (e) {
+    showBanner('加载课本失败：' + e.message);
+    return;
+  }
+  showBanner('');
+  renderBooks();
+  // 默认定位到第一节未读
+  const firstUnread = state.units.findIndex((_, i) => !isRead(state.accent, bookKey, i));
+  await selectUnit(firstUnread >= 0 ? firstUnread : 0);
+}
+
+function renderLines() {
+  $('lines').innerHTML = state.lines.map((l, i) => `<div class="line ${i === state.curLine ? 'active' : ''}" data-i="${i}">
+      <div class="en"><span class="n">${i + 1}</span>${escapeHtml(l.en)}</div>
+      ${l.cn ? `<div class="cn">${escapeHtml(l.cn)}</div>` : ''}
+    </div>`).join('');
+  $('lines').querySelectorAll('.line').forEach(el => {
+    el.onclick = () => playLine(Number(el.dataset.i));
+  });
+}
+
+function highlightLine(i) {
+  if (i === state.curLine) return;
+  state.curLine = i;
+  $('lines').querySelectorAll('.line').forEach(el => el.classList.toggle('active', Number(el.dataset.i) === i));
+  const active = $('lines').querySelector('.line.active');
+  if (active) active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (i >= 0 && state.lines[i]) $('playInfo').innerHTML = `第 <b>${i + 1}</b> / ${state.lines.length} 句 · ${fmtTime(audio.currentTime)} / ${fmtTime(audio.duration)}`;
+}
+
+function clearFollowTimer() {
+  if (state.followTimer) { clearTimeout(state.followTimer); state.followTimer = null; }
+}
+
+async function selectUnit(idx) {
+  if (idx < 0 || idx >= state.units.length) return;
+  stopAudio();
+  state.unitIndex = idx;
+  const u = state.units[idx];
+  const book = state.catalog.find(b => b.key === state.bookKey);
+  $('lessonTitle').textContent = u.title;
+  $('lessonSub').textContent = `${state.accent === 'us' ? '美音' : '英音 1985'} · ${state.bookKey.replace('(85)','')} · 第 ${idx + 1} 节`;
+  $('playInfo').textContent = '点下面任意一句开始跟读';
+  try {
+    const lrc = await fetchText(`${SITE_BASE}${book.path}/${encodeURIComponent(u.filename)}.lrc`);
+    state.lines = parseLRC(lrc);
+  } catch (e) {
+    state.lines = [];
+    showBanner('加载字幕失败：' + e.message);
+  }
+  audio.src = `${SITE_BASE}${book.path}/${encodeURIComponent(u.filename)}.mp3`;
+  audio.playbackRate = state.rate;
+  audio.load();
+  state.curLine = -1;
+  renderLines();
+  renderUnits();
+  updateReadBtn();
+  $('lines').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function playLine(i) {
+  if (!state.lines.length) return;
+  clearFollowTimer();
+  state.curLine = -1;
+  audio.currentTime = Math.max(0, state.lines[i].time - 0.05);
+  audio.play().then(() => highlightLine(i)).catch(() => {});
+}
+
+function stopAudio() {
+  clearFollowTimer();
+  audio.pause();
+  audio.currentTime = 0;
+  $('playBtn').textContent = '▶';
+}
+
+function toggleRead(idx) {
+  const k = readKey(state.accent, state.bookKey, idx);
+  if (state.read[k]) delete state.read[k]; else state.read[k] = true;
+  save();
+  renderBooks();
+  renderUnits();
+  updateReadBtn();
+}
+
+function updateReadBtn() {
+  const done = isRead(state.accent, state.bookKey, state.unitIndex);
+  const btn = $('readBtn');
+  btn.textContent = done ? '✓ 已读（点击取消）' : '✓ 标记本课已读';
+  btn.classList.toggle('done', done);
+}
+
+audio.addEventListener('timeupdate', () => {
+  if (!state.lines.length) return;
+  const t = audio.currentTime;
+  let idx = -1;
+  for (let i = 0; i < state.lines.length; i++) {
+    if (state.lines[i].time <= t + 0.12) idx = i; else break;
+  }
+  if (idx !== state.curLine) {
+    highlightLine(idx);
+    // 跟读模式：每句结束后留出跟读时间
+    if (state.follow && !audio.paused && idx > 0 && state.curLine === idx) {
+      clearFollowTimer();
+      audio.pause();
+      $('playBtn').textContent = '▶';
+      const gap = Math.min(2500, Math.max(900, (state.lines[idx].time - state.lines[idx-1].time) * 1000 * 0.6));
+      state.followTimer = setTimeout(() => {
+        if (state.follow) audio.play().catch(() => {});
+        state.followTimer = null;
+      }, gap);
+    }
+  }
+});
+audio.addEventListener('play', () => { $('playBtn').textContent = '❚❚'; clearFollowTimer(); });
+audio.addEventListener('pause', () => { $('playBtn').textContent = '▶'; });
+audio.addEventListener('ended', () => { $('playBtn').textContent = '▶'; clearFollowTimer(); });
+
+function syncUI() {
+  document.body.classList.toggle('hide-cn', !state.showCN);
+  $('cnBtn').classList.toggle('on', state.showCN);
+  $('followBtn').classList.toggle('on', state.follow);
+  $('fontBtn').textContent = state.fontStep >= 3 ? '字号 A-' : `字号 A+ (${state.fontStep}/3)`;
+  document.documentElement.style.setProperty('--font-size', `${20 + state.fontStep * 3}px`);
+  document.querySelectorAll('#rates button').forEach(b => b.classList.toggle('active', Number(b.dataset.rate) === state.rate));
+  document.querySelectorAll('#accentSeg button').forEach(b => b.classList.toggle('active', b.dataset.accent === state.accent));
+  audio.playbackRate = state.rate;
+}
+
+async function init() {
+  syncUI();
+  try {
+    const data = JSON.parse(await fetchText(`${SITE_BASE}data.json`));
+    state.catalog = data.books || [];
+    // 预取各课本目录以显示总课数
+    state.unitsByBook = {};
+    await Promise.all(state.catalog.map(async b => {
+      try {
+        const d = JSON.parse(await fetchText(`${SITE_BASE}${b.path}/book.json`));
+        state.unitsByBook[b.key] = (d.units || []).length;
+      } catch (e) { state.unitsByBook[b.key] = 0; }
+    }));
+    const books = catalogBooks();
+    if (books.length) await selectBook(books[0].key);
+  } catch (e) {
+    showBanner('数据加载失败，请确认网络连接：' + e.message);
+  }
+}
+
+$('accentSeg').onclick = e => {
+  const btn = e.target.closest('button[data-accent]');
+  if (!btn || btn.dataset.accent === state.accent) return;
+  state.accent = btn.dataset.accent;
+  save();
+  syncUI();
+  const books = catalogBooks();
+  if (books.length) selectBook(books[0].key);
+};
+$('cnBtn').onclick = () => { state.showCN = !state.showCN; save(); syncUI(); };
+$('followBtn').onclick = () => { state.follow = !state.follow; save(); syncUI(); if (!state.follow) clearFollowTimer(); };
+$('fontBtn').onclick = () => { state.fontStep = state.fontStep >= 3 ? 0 : state.fontStep + 1; save(); syncUI(); };
+$('readBtn').onclick = () => toggleRead(state.unitIndex);
+$('playBtn').onclick = () => {
+  clearFollowTimer();
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+};
+$('prevBtn').onclick = () => playLine(Math.max(0, state.curLine - 1));
+$('nextBtn').onclick = () => playLine(Math.min(state.lines.length - 1, state.curLine + 1));
+$('rates').onclick = e => {
+  const btn = e.target.closest('button[data-rate]');
+  if (!btn) return;
+  state.rate = Number(btn.dataset.rate);
+  save(); syncUI();
+};
+$('search').oninput = e => { state.search = e.target.value; renderUnits(); };
+$('exportBtn').onclick = () => {
+  const rows = Object.keys(state.read).filter(k => state.read[k]).map(k => {
+    const [accent, book, idx] = k.split('|');
+    return `${accent === 'us' ? '美音' : '英音'},${book},${Number(idx)+1}`;
+  });
+  const blob = new Blob(['\ufeff口音,课本,节次\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '新概念英语已读记录.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+init();
+</script>
+</body>
+</html>
